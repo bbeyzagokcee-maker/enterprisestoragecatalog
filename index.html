@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StorageMatrix — Enterprise Storage Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — DUAL THEME
+   ============================================================ */
+:root {
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --brand-red:        #EE3C43;
+  --brand-dark-grey:  #959CA1;
+  --brand-grey:       #B0BEC5;
+  --brand-light-grey: #E5ECF2;
+  --brand-light-black:#25333F;
+  --brand-white:      #FFFFFF;
+
+  --dell:    #0076CE;
+  --pure:    #FF6B35;
+  --hpe:     #00B388;
+  --huawei:  #CF0A2C;
+  --netapp:  #009CDE;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --transition-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   0.4s  cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+[data-theme="dark"] {
+  --bg:           #1A2229;
+  --bg-alt:       #1F282F;
+  --surface:      #25333F;
+  --surface2:     #2C3D4A;
+  --surface3:     #344755;
+  --border:       rgba(176,190,197,0.10);
+  --border-hover: rgba(176,190,197,0.20);
+  --border-active:rgba(238,60,67,0.50);
+  --text:         #E5ECF2;
+  --text-sub:     #B0BEC5;
+  --text-muted:   #959CA1;
+  --accent:       #EE3C43;
+  --accent-glow:  rgba(238,60,67,0.14);
+  --accent2:      #FF7B7F;
+  --accent3:      #B0BEC5;
+  --yes:          #5BBF8A;
+  --yes-bg:       rgba(91,191,138,0.10);
+  --no:           #EE3C43;
+  --no-bg:        rgba(238,60,67,0.08);
+  --header-bg:    rgba(26,34,41,0.82);
+  --shadow:       0 8px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.35);
+  --shadow-card:  0 2px 16px rgba(0,0,0,0.40), 0 1px 4px rgba(0,0,0,0.25);
+  --shadow-hover: 0 16px 48px rgba(0,0,0,0.55), 0 4px 16px rgba(238,60,67,0.12);
+  --grid-line:    rgba(176,190,197,0.035);
+  --glass-bg:     rgba(37,51,63,0.72);
+  --glass-border: rgba(176,190,197,0.12);
+}
+
+/* ============================================================
+   LIGHT THEME
+   ============================================================ */
+[data-theme="light"] {
+  --bg:           #F8FAFB;
+  --bg-alt:       #F0F4F7;
+  --surface:      #FFFFFF;
+  --surface2:     #F7FAFB;
+  --surface3:     #EEF2F6;
+  --border:       rgba(37,51,63,0.12);
+  --border-hover: rgba(37,51,63,0.20);
+  --border-active:rgba(238,60,67,0.55);
+  --text:         #1A2229;
+  --text-sub:     #3D4D57;
+  --text-muted:   #7A8A94;
+  --accent:       #EE3C43;
+  --accent-glow:  rgba(238,60,67,0.12);
+  --accent2:      #D82C34;
+  --accent3:      #5F7380;
+  --yes:          #2E9E6A;
+  --yes-bg:       rgba(46,158,106,0.10);
+  --no:           #EE3C43;
+  --no-bg:        rgba(238,60,67,0.10);
+  --header-bg:    rgba(248,250,251,0.92);
+  --shadow:       0 8px 32px rgba(37,51,63,0.10), 0 2px 8px rgba(37,51,63,0.06);
+  --shadow-card:  0 2px 12px rgba(37,51,63,0.08), 0 1px 4px rgba(37,51,63,0.05);
+  --shadow-hover: 0 14px 40px rgba(37,51,63,0.14), 0 4px 14px rgba(238,60,67,0.12);
+  --grid-line:    rgba(37,51,63,0.055);
+  --glass-bg:     rgba(255,255,255,0.80);
+  --glass-border: rgba(37,51,63,0.10);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition-slow), color var(--transition-slow);
+}
+
+/* ============================================================
+   HEADER — GLASSMORPHISM
+   ============================================================ */
+header {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background var(--transition-slow), border-color var(--transition-slow);
+  box-shadow: 0 1px 0 var(--border), 0 4px 24px rgba(0,0,0,0.06);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-mark {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 2px 12px rgba(238,60,67,0.35);
+  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+}
+
+.logo:hover .logo-mark {
+  box-shadow: 0 4px 20px rgba(238,60,67,0.50);
+  transform: scale(1.06);
+}
+
+.logo em { font-style: normal; color: var(--accent); }
+
+.header-right {
+  display: flex; align-items: center; gap: 20px;
+}
+
+.header-stats {
+  display: flex; gap: 28px;
+}
+
+.hstat { text-align: right; }
+
+.hstat-val {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.hstat-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: all var(--transition-normal);
+  color: var(--text);
+  font-weight: 600;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+  transform: rotate(20deg) scale(1.10);
+  box-shadow: 0 0 16px var(--accent-glow), inset 0 0 8px rgba(238,60,67,0.08);
+}
+.theme-toggle:active {
+  transform: rotate(20deg) scale(0.94);
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 72px 32px 56px;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border-active);
+  background: var(--accent-glow);
+  border-radius: 100px;
+  padding: 5px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+  backdrop-filter: blur(8px);
+}
+
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); box-shadow: 0 0 0 0 rgba(238,60,67,0.4); }
+  50% { opacity:0.6; transform:scale(0.8); box-shadow: 0 0 0 5px rgba(238,60,67,0); }
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 0.95;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--accent);
+  text-shadow: 0 2px 24px rgba(238,60,67,0.25);
+}
+
+.hero-sub {
+  color: var(--text-sub);
+  font-size: 16px;
+  font-weight: 400;
+  max-width: 540px;
+  margin: 0 auto 52px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   CONTROL PANEL — GLASSMORPHISM
+   ============================================================ */
+.control-panel {
+  position: relative; z-index: 10;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 32px 40px;
+}
+
+.control-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  transition: box-shadow var(--transition-normal);
+}
+
+.control-box:hover {
+  box-shadow: var(--shadow);
+}
+
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+/* SEARCH INPUT */
+.search-wrap {
+  position: relative;
+  flex: 2;
+  min-width: 260px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+#search-input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: all var(--transition-normal);
+}
+#search-input::placeholder { color: var(--text-muted); }
+#search-input:hover {
+  border-color: var(--border-hover);
+  background: var(--surface3);
+}
+#search-input:focus {
+  border-color: var(--border-active);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 2px 12px rgba(238,60,67,0.08);
+}
+
+.search-wrap:has(#search-input:focus) .search-icon {
+  color: var(--accent);
+}
+
+/* PILL GROUPS */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  transition: all var(--transition-normal);
+  user-select: none;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.pill:hover {
+  border-color: var(--border-hover);
+  color: var(--text-sub);
+  background: var(--surface3);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.10);
+}
+.pill:active {
+  transform: translateY(0) scale(0.97);
+}
+.pill.active {
+  background: var(--accent-glow);
+  border-color: var(--border-active);
+  color: var(--accent);
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+/* Brand pills */
+.pill[data-brand="Dell"].active    { background: rgba(0,118,206,0.12);  border-color: rgba(0,118,206,0.50);  color: var(--dell); }
+.pill[data-brand="Pure"].active    { background: rgba(255,107,53,0.12); border-color: rgba(255,107,53,0.50); color: var(--pure); }
+.pill[data-brand="HPE"].active     { background: rgba(0,179,136,0.12);  border-color: rgba(0,179,136,0.50);  color: var(--hpe); }
+.pill[data-brand="Huawei"].active  { background: rgba(207,10,44,0.12);  border-color: rgba(207,10,44,0.50);  color: var(--huawei); }
+.pill[data-brand="NetApp"].active  { background: rgba(0,156,222,0.12);  border-color: rgba(0,156,222,0.50);  color: var(--netapp); }
+
+.pill .pill-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* SELECT NATIVE */
+.filter-select {
+  padding: 8px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23959ca1' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+  min-width: 160px;
+  transition: all var(--transition-normal);
+}
+.filter-select:hover {
+  border-color: var(--border-hover);
+  background-color: var(--surface3);
+}
+.filter-select:focus {
+  border-color: var(--border-active);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.filter-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* DIVIDER */
+.filter-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* RESULT BAR */
+.result-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.result-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.result-count strong {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.result-actions {
+  display: flex; gap: 8px;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-sub);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+.btn-sm:hover {
+  border-color: var(--border-active);
+  color: var(--accent);
+  background: var(--accent-glow);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px var(--accent-glow);
+}
+.btn-sm:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ============================================================
+   PRODUCTS GRID
+   ============================================================ */
+.products-wrap {
+  position: relative; z-index: 1;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+}
+
+/* BRAND SECTION */
+.brand-section {
+  margin-bottom: 48px;
+}
+
+.brand-section-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-logo-badge {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: 1px solid;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.brand-section-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+/* ============================================================
+   PRODUCT CARD — ENHANCED
+   ============================================================ */
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal),
+    background var(--transition-normal);
+  box-shadow: var(--shadow-card);
+  position: relative;
+  cursor: default;
+  animation: fadeInScale 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.product-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-4px) scale(1.01);
+  background: var(--surface2);
+}
+
+.product-card:active {
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* TOP ACCENT BAR */
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-color, var(--accent)) 0%, transparent 80%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+.product-card:hover::before { opacity: 1; }
+
+/* GLOW OVERLAY */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(238,60,67,0.04) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  pointer-events: none;
+}
+.product-card:hover::after { opacity: 1; }
+
+/* CARD HEADER */
+.card-header {
+  padding: 18px 20px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.card-header:hover {
+  background: var(--surface3);
+  border-bottom-color: var(--accent);
+}
+
+.card-title-group {}
+
+.card-family {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.card-model {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.1;
+  transition: color var(--transition-fast);
+}
+.product-card:hover .card-model { color: var(--accent); }
+
+.card-badges {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+}
+
+.badge {
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* CARD BODY */
+.card-body {
+  display: block;
+  padding: 16px 20px;
+}
+
+.card-body.collapsed {
+  display: none;
+}
+
+/* DRAM */
+.dram-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dram-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dram-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-glow);
+  padding: 2px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(238,60,67,0.18);
+  transition: all var(--transition-fast);
+}
+.product-card:hover .dram-val {
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* SPEC SECTIONS */
+.spec-section { margin-bottom: 14px; }
+
+.spec-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.spec-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 5px;
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  text-align: center;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.spec-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+}
+
+.spec-item.yes {
+  background: var(--yes-bg);
+  border-color: rgba(91,191,138,0.20);
+}
+[data-theme="light"] .spec-item.yes {
+  border-color: rgba(46,158,106,0.18);
+}
+
+.spec-item.no {
+  background: var(--no-bg);
+  border-color: rgba(238,60,67,0.12);
+  opacity: 0.6;
+}
+
+.spec-item-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.spec-item.yes .spec-item-name { color: var(--yes); }
+.spec-item.no  .spec-item-name { color: var(--no); opacity: 0.75; }
+
+.spec-item-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+.spec-item.yes .spec-item-icon { color: var(--yes); }
+.spec-item.no  .spec-item-icon { color: var(--no); opacity: 0.5; }
+
+/* NOTES */
+.card-notes {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--brand-grey);
+  transition: border-color var(--transition-fast);
+}
+.product-card:hover .card-notes {
+  border-left-color: var(--accent);
+}
+
+.card-notes-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.card-notes ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-notes li {
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.5;
+  padding-left: 12px;
+  position: relative;
+}
+.card-notes li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* RAID SECTION (NetApp) */
+.raid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 5px;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.product-card:nth-child(1) { animation-delay: 0.02s; }
+.product-card:nth-child(2) { animation-delay: 0.06s; }
+.product-card:nth-child(3) { animation-delay: 0.10s; }
+.product-card:nth-child(4) { animation-delay: 0.14s; }
+.product-card:nth-child(5) { animation-delay: 0.18s; }
+.product-card:nth-child(6) { animation-delay: 0.22s; }
+.product-card:nth-child(7) { animation-delay: 0.26s; }
+.product-card:nth-child(8) { animation-delay: 0.30s; }
+
+.product-card.hidden    { display: none; }
+.brand-section.hidden   { display: none; }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  display: none;
+  text-align: center;
+  padding: 80px 32px;
+  color: var(--text-muted);
+  animation: fadeInScale 0.4s ease both;
+}
+.empty-state.visible { display: block; }
+
+.empty-icon {
+  font-size: 52px;
+  margin-bottom: 18px;
+  opacity: 0.35;
+  filter: grayscale(0.3);
+}
+
+.empty-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-sub);
+}
+
+.empty-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   MODAL / POPUP
+   ============================================================ */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s ease forwards;
+  overflow-y: auto;
+}
+.modal.visible { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 600px;
+  width: 90%;
+  margin: 40px auto;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+  position: relative;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.modal-title-group {}
+
+.modal-family {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.modal-model {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.modal-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-muted);
+  transition: all var(--transition-normal);
+  flex-shrink: 0;
+}
+.modal-close:hover {
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-color: var(--border-active);
+}
+
+.modal-body {
+  padding: 24px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   FOOTER — GLASSMORPHISM
+   ============================================================ */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--glass-border);
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.footer-left {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.footer-brands {
+  display: flex; gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  transition: opacity var(--transition-normal);
+  cursor: default;
+}
+.footer-brand:hover { opacity: 0.75; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--brand-grey);
+  border-radius: 3px;
+  opacity: 0.5;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--brand-dark-grey); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  header { padding: 0 20px; }
+  .header-stats { display: none; }
+  .hero { padding: 52px 20px 40px; }
+  .control-panel, .products-wrap { padding-left: 20px; padding-right: 20px; }
+  .control-box { padding: 20px; }
+  .brand-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+  <div class="logo">
+        Storage<em>Matrix</em>
+  </div>
+  <div class="header-right">
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-val" id="total-products">0</div>
+        <div class="hstat-lbl">Ürün</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">5</div>
+        <div class="hstat-lbl">Marka</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="shown-count">0</div>
+        <div class="hstat-lbl">Görüntülenen</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" title="Tema değiştir">🌙</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Enterprise Storage Kataloğu
+  </div>
+  <h1>Kurumsal <em>Depolama</em><br>Sistemleri</h1>
+</section>
+
+<!-- ============================================================
+     CONTROL PANEL
+     ============================================================ -->
+<div class="control-panel">
+  <div class="control-box">
+
+    <!-- ROW 1: Search + Marka + Ürün Ailesi -->
+    <div class="filter-row">
+      <div class="filter-group" style="flex:2;min-width:260px;">
+        <div class="filter-label">Ürün Ara</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Model adı veya aile ara... (örn: PowerStore, AFF A90)">
+        </div>
+      </div>
+      <div class="filter-group" style="flex:2;">
+        <div class="filter-label">Marka</div>
+        <div class="pill-group" id="brand-filters">
+          <div class="pill active" data-brand="all">Tümü</div>
+          <div class="pill" data-brand="Dell"><span class="pill-dot" style="background:var(--dell)"></span>Dell</div>
+          <div class="pill" data-brand="Pure"><span class="pill-dot" style="background:var(--pure)"></span>Pure Storage</div>
+          <div class="pill" data-brand="HPE"><span class="pill-dot" style="background:var(--hpe)"></span>HPE</div>
+          <div class="pill" data-brand="Huawei"><span class="pill-dot" style="background:var(--huawei)"></span>Huawei</div>
+          <div class="pill" data-brand="NetApp"><span class="pill-dot" style="background:var(--netapp)"></span>NetApp</div>
+        </div>
+      </div>
+      <div class="filter-group" style="min-width:160px;flex:0 0 auto;">
+        <div class="filter-label">Ürün Ailesi</div>
+        <select class="filter-select" id="family-filter">
+          <option value="all">Tüm Aileler</option>
+          <optgroup label="Dell">
+            <option value="PowerMax">PowerMax</option>
+            <option value="PowerStore">PowerStore</option>
+            <option value="PowerScale">PowerScale</option>
+            <option value="ObjectScale">ObjectScale</option>
+          </optgroup>
+          <optgroup label="Pure Storage">
+            <option value="FlashArray XL">FlashArray XL</option>
+            <option value="FlashArray X">FlashArray X</option>
+            <option value="FlashArray C">FlashArray C</option>
+            <option value="FlashArray E">FlashArray E</option>
+            <option value="FlashArray ST">FlashArray ST</option>
+            <option value="FlashBlade EXA">FlashBlade EXA</option>
+            <option value="FlashBlade E">FlashBlade E</option>
+            <option value="FlashBlade S">FlashBlade S</option>
+          </optgroup>
+          <optgroup label="HPE">
+            <option value="Alletra MP B10000">Alletra MP B10000</option>
+            <option value="Alletra MP X10000">Alletra MP X10000</option>
+          </optgroup>
+          <optgroup label="Huawei">
+            <option value="OceanStor Dorado">OceanStor Dorado</option>
+            <option value="OceanStor Capacity">OceanStor Capacity Flash</option>
+            <option value="OceanStor Pacific">OceanStor Pacific</option>
+            <option value="OceanStor">OceanStor</option>
+          </optgroup>
+          <optgroup label="NetApp">
+            <option value="AFF A Series">AFF A Series</option>
+            <option value="AFF C Series">AFF C Series</option>
+            <option value="FAS Series">FAS Series</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- ROW 2: Protocol Filters -->
+    <div class="filter-row">
+      <div class="filter-group" style="flex:1;">
+        <div class="filter-label">Protokol Filtrele</div>
+        <div class="pill-group" id="protocol-filters">
+          <div class="pill active" data-proto="all">Tümü</div>
+          <div class="pill" data-proto="SMB">SMB</div>
+          <div class="pill" data-proto="NFS">NFS</div>
+          <div class="pill" data-proto="S3">S3</div>
+          <div class="pill" data-proto="iSCSI">iSCSI</div>
+          <div class="pill" data-proto="FC">FC</div>
+          <div class="pill" data-proto="NVMe/FC">NVMe/FC</div>
+          <div class="pill" data-proto="NVMe/TCP">NVMe/TCP</div>
+          <div class="pill" data-proto="FICON">FICON</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- ROW 3: Disk Tipi -->
+    <div class="filter-row">
+      <div class="filter-group">
+        <div class="filter-label">Disk Tipi</div>
+        <div class="pill-group" id="disk-filters">
+          <div class="pill active" data-disk="all">Tümü</div>
+          <div class="pill" data-disk="NVMe TLC SSD">NVMe TLC</div>
+          <div class="pill" data-disk="NVMe QLC SSD">NVMe QLC</div>
+          <div class="pill" data-disk="SAS SSD">SAS SSD</div>
+          <div class="pill" data-disk="NL-SAS">NL-SAS</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="filter-divider">
+
+    <!-- RESULT BAR -->
+    <div class="result-bar">
+      <div class="result-count">
+        <strong id="result-num">0</strong> ürün görüntüleniyor
+      </div>
+      <div class="result-actions">
+        <button class="btn-sm" id="reset-filters">Filtreleri Sıfırla</button>
+        <button class="btn-sm" id="expand-all">Tümünü Aç</button>
+        <button class="btn-sm" id="collapse-all">Tümünü Kapat</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     PRODUCTS
+     ============================================================ -->
+<div class="products-wrap" id="products-wrap">
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-title">Ürün Bulunamadı</div>
+    <div class="empty-sub">Filtre veya arama kriterlerini değiştirerek tekrar deneyin.</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL / POPUP
+     ============================================================ -->
+<div class="modal" id="product-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-family" id="modal-family"></div>
+        <div class="modal-model" id="modal-model"></div>
+      </div>
+      <div class="modal-badges" id="modal-badges"></div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-left">StorageMatrix © 2025 — Enterprise Storage Kataloğu</div>
+  <div class="footer-brands">
+    <span class="footer-brand" style="color:var(--dell)">Dell Technologies</span>
+    <span class="footer-brand" style="color:var(--pure)">Pure Storage</span>
+    <span class="footer-brand" style="color:var(--hpe)">HPE</span>
+    <span class="footer-brand" style="color:var(--huawei)">Huawei</span>
+    <span class="footer-brand" style="color:var(--netapp)">NetApp</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA DEFINITIONS
+   ============================================================ */
+
+const BRANDS = {
+  Dell: { color: '#0076CE', bg: 'rgba(0,118,206,0.10)', border: 'rgba(0,118,206,0.35)' },
+  Pure: { color: '#FF6B35', bg: 'rgba(255,107,53,0.10)', border: 'rgba(255,107,53,0.35)' },
+  HPE:  { color: '#00B388', bg: 'rgba(0,179,136,0.10)', border: 'rgba(0,179,136,0.35)' },
+  Huawei: { color: '#CF0A2C', bg: 'rgba(207,10,44,0.10)', border: 'rgba(207,10,44,0.35)' },
+  NetApp: { color: '#009CDE', bg: 'rgba(0,156,222,0.10)', border: 'rgba(0,156,222,0.35)' },
+};
+
+const products = [
+  /* ============ DELL ============ */
+  /* PowerMax */
+  {
+    brand: 'Dell', family: 'PowerMax', model: 'PowerMax 2500',
+    dram: 'DRAM + PMEM',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'+' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'All-Flash NVMe', badgeType: 'flash',
+    archType: 'Scale-Out Block/File',
+    notes: ['All-Flash NVMe Only array — SAS desteği yok', '2 appliance (2×2-node pair) scale-out cluster', '48 slotlu NVMe Shelf desteği', 'Shelf haberleşme: NVMe/PCIe', 'DRAM+PMEM karma bellek mimarisi (12 DRAM + 12 PMEM slot/node)']
+  },
+  {
+    brand: 'Dell', family: 'PowerMax', model: 'PowerMax 8500',
+    dram: 'DRAM + PMEM',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'+' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'All-Flash NVMe', badgeType: 'flash',
+    archType: 'Scale-Out Block/File',
+    notes: ['All-Flash NVMe Only array — SAS desteği yok', '8 appliance (8×2-node pair) scale-out cluster', '48 slotlu NVMe Shelf desteği', 'Shelf haberleşme: Infiniband (switch zorunlu)', 'DRAM+PMEM karma bellek mimarisi']
+  },
+  /* PowerStore */
+  ...['500T','1200T','3200T','3200Q','5200T','5200Q','9200T'].map((m, i) => {
+    const drams = [192,384,768,768,1152,1152,2560];
+    const tlc = ['500T','1200T','3200T','5200T','9200T'].includes(m);
+    const qlc = ['3200Q','5200Q'].includes(m);
+    return {
+      brand: 'Dell', family: 'PowerStore', model: `PowerStore ${m}`,
+      dram: `${drams[i]} GB`,
+      protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+      disks: { 'SAS SSD':'-', 'NVMe TLC SSD': tlc?'+':'-', 'NVMe QLC SSD': qlc?'+':'-', 'NL-SAS':'-', NLSAS:'-' },
+      dataReduction: { Deduplication:'+', Compression:'+' },
+      badge: qlc ? 'QLC Flash' : 'TLC Flash', badgeType: qlc ? 'qlc' : 'flash',
+      archType: 'Scale-Out Block/File (Gen2)',
+      notes: ['PowerStore Gen2 — 25 slotlu şasi', 'All-Flash NVMe Only array — SAS desteği yok', '4 Appliance (4×2-node pair) scale-out cluster', '24 slotlu NVMe Shelf desteği', 'Shelf haberleşme: RoCE']
+    };
+  }),
+  /* PowerScale */
+  ...([
+    { m:'F910', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'F710', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'F210', cat:'ALL FLASH', tlc:'+', qlc:'+', nlsas:'-', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A310', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A3100', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A300', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'A3000', cat:'ARCHIVE', tlc:'-', qlc:'-', nlsas:'+', iscsi:'-', fc:'-', nvmefc:'-', nvmetcp:'-' },
+    { m:'H710', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H7100', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H700', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+    { m:'H7000', cat:'HYBRID', tlc:'-', qlc:'-', nlsas:'+', iscsi:'+', fc:'+', nvmefc:'+', nvmetcp:'+' },
+  ]).map(p => ({
+    brand: 'Dell', family: 'PowerScale', model: `PowerScale ${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:p.iscsi, FC:p.fc, 'NVMe/FC':p.nvmefc, 'NVMe/TCP':p.nvmetcp, FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas, NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.cat, badgeType: p.cat==='ALL FLASH'?'flash': p.cat==='ARCHIVE'?'archive':'hybrid',
+    archType: 'Scale-Out NAS',
+    notes: ['Scale-Out NAS sistemi', p.cat==='ALL FLASH' ? 'Tamamen NVMe flash tabanlı' : p.cat==='ARCHIVE' ? 'NL-SAS arşiv optimizeli' : 'Hybrid flash+NL-SAS']
+  })),
+  /* ObjectScale */
+  ...([
+    { m:'X560', nlsas:'+', nvmetlc:'-', nvmqlc:'-' },
+    { m:'XF960', nlsas:'-', nvmetlc:'+', nvmqlc:'+' },
+    { m:'ECS EX5000', nlsas:'+', nvmetlc:'-', nvmqlc:'-' },
+  ]).map(p => ({
+    brand: 'Dell', family: 'ObjectScale', model: p.m,
+    dram: '—',
+    protocols: { SMB:'-', NFS:'-', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.nvmetlc, 'NVMe QLC SSD':p.nvmqlc, 'NL-SAS':p.nlsas, NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'Object Storage', badgeType: 'object',
+    archType: 'Scale-Out Object',
+    notes: ['Yalnızca S3 protokol desteği', 'Scale-Out Object Storage sistemi']
+  })),
+
+  /* ============ PURE STORAGE ============ */
+  /* FlashArray XL */
+  ...([
+    { m:'XL190 R5' }, { m:'XL170 R5' }, { m:'XL130 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray XL', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Block/File',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray X */
+  ...([
+    { m:'X20' }, { m:'X50 R5' }, { m:'X70 R5' }, { m:'X90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray X', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Block/File',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray C */
+  ...([
+    { m:'RC20' }, { m:'C50 R5' }, { m:'C70 R5' }, { m:'C90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray C', model: p.m,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Unified (Block+File+Object)',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "S3 desteği mevcut — Unified depolama", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray E */
+  ...([
+    { m:'RC20' }, { m:'C50 R5' }, { m:'C70 R5' }, { m:'C90 R5' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashArray E', model: `E-${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Up Unified',
+    notes: ["Özel DFM (Direct Flash Module) kullanıyor", "S3 desteği mevcut", "Scale-Up sistem — JBOF ile RDMA üzerinden genişliyor"]
+  })),
+  /* FlashArray ST */
+  {
+    brand: 'Pure', family: 'FlashArray ST', model: 'FlashArray ST R5',
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'PCIe 5.0 SSD', badgeType: 'flash',
+    archType: 'Scale-Up Unified',
+    notes: ['PCIe 5.0 düz SSD kullanıyor (DFM değil)', 'NVMe/FC ve NVMe/TCP desteği net değil; NVMe/RoCE kesin destekleniyor']
+  },
+  /* FlashBlade EXA */
+  {
+    brand: 'Pure', family: 'FlashBlade EXA', model: 'FlashBlade //EXA',
+    dram: '—',
+    protocols: { SMB:'-', NFS:'+', S3:'-', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'AI Optimized', badgeType: 'ai',
+    archType: 'Scale-Out NAS (AI)',
+    notes: [
+      'Yapay Zeka workload için özel çözüm',
+      'FlashBlade //EXA metadata server olarak çalışıyor — pNFS üzerinden servis veriyor',
+      'Data Node: müşteri kendi sunucularını kullanıyor, Pure Storage yazılımı kurulumu yapılıyor',
+      'Metadata erişim: NFSv4 | Data erişim: NFSv3'
+    ]
+  },
+  /* FlashBlade E */
+  {
+    brand: 'Pure', family: 'FlashBlade E', model: 'FlashBlade E',
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Out File/Object',
+    notes: ["Özel DFM kullanıyor", "Asimetrik Scale-Out sistemi — Control Blade ve Capacity Blade ayrı"]
+  },
+  /* FlashBlade S */
+  ...([
+    { m:'S100' }, { m:'S200' }, { m:'S500' }
+  ]).map(p => ({
+    brand: 'Pure', family: 'FlashBlade S', model: `FlashBlade ${p.m}`,
+    dram: '—',
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'-', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'DFM Flash', badgeType: 'flash',
+    archType: 'Scale-Out File/Object',
+    notes: ["Özel DFM kullanıyor", "Simetrik Scale-Out sistemi — tüm blade'lerin compute ve storage kaynakları eşit"]
+  })),
+
+  /* ============ HPE ============ */
+  /* Alletra MP B10000 */
+  ...([
+    { m:'B10120', dram:'256 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'+' },
+    { m:'B10130', dram:'256 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'-' },
+    { m:'B10140', dram:'512 GB/node', nodes:'2', tier:'SWITCHLESS', tlc:'+', qlc:'+' },
+    { m:'B10140(4N)', dram:'512 GB/node', nodes:'4', tier:'SWITCHLESS', tlc:'+', qlc:'-' },
+    { m:'B10230', dram:'256 GB/node', nodes:'2,3,4', tier:'SWITCHED', tlc:'+', qlc:'+' },
+    { m:'B10240', dram:'512 GB/node', nodes:'2,3,4', tier:'SWITCHED', tlc:'+', qlc:'-' },
+  ]).map(p => ({
+    brand: 'HPE', family: 'Alletra MP B10000', model: `Alletra MP ${p.m}`,
+    dram: `${p.dram} (${p.nodes} node)`,
+    protocols: { SMB:'-', NFS:'+', S3:'-', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.tier, badgeType: 'flash',
+    archType: 'Scale-Out Block/File (ArcusOS)',
+    notes: [
+      'ArcusOS işletim sistemi',
+      'NFS desteği ArcusOS yeni versiyonunda eklendi (kısıtlı — toplam kapasitenin maks. %20\'si NFS için)',
+      `Topoloji: ${p.tier} (${p.nodes} node konfigürasyonu)`
+    ]
+  })),
+  /* Alletra MP X10000 */
+  {
+    brand: 'HPE', family: 'Alletra MP X10000', model: 'Alletra MP X10000',
+    dram: '—',
+    protocols: { SMB:'-', NFS:'+', S3:'+', iSCSI:'-', FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'File / Object', badgeType: 'unified',
+    archType: 'Scale-Out File/Object',
+    notes: ['NFS ve S3 protokol desteği', 'Block protokol desteği yok']
+  },
+
+  /* ============ HUAWEI ============ */
+  /* OceanStor Dorado V7 */
+  ...([
+    { m:'18000', dram:'2TB–6TB', ctrl:4 },
+    { m:'8000',  dram:'1TB–4TB', ctrl:4 },
+    { m:'6000',  dram:'1TB–2TB', ctrl:2 },
+    { m:'5000',  dram:'256GB–768GB', ctrl:2 },
+    { m:'3000',  dram:'128GB–256GB', ctrl:2 },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Dorado', model: `OceanStor Dorado ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'+', 'NVMe TLC SSD':'+', 'NVMe QLC SSD':'+', 'NL-SAS':'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: `${p.ctrl}-Ctrl Unified`, badgeType: 'flash',
+    archType: 'Scale-Out & Scale-Up Unified',
+    notes: [
+      `${p.ctrl} Controller — All-Flash Unified`,
+      'Scale-out & Scale-up mimarisi',
+      '8000/18000: Datasheet\'te SAS yok ancak kurulum dökümanında SAS ve NVMe için ayrı controller tipleri tanımlı',
+      p.m === '18000' ? 'Şartnameye girmesi için önerilen Huawei modeli — Şasideki toplam RAM: 6TB\'a kadar' : ''
+    ].filter(Boolean)
+  })),
+  /* OceanStor Capacity Flash */
+  ...([
+    { m:'5310', dram:'128GB–256GB' },
+    { m:'5510', dram:'256GB–2048GB' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Capacity', model: `OceanStor ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'+', 'NL-SAS':'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'QLC Capacity Flash', badgeType: 'qlc',
+    archType: 'Scale-Out & Scale-Up Unified',
+    notes: ['Kapasite optimizeli QLC All-Flash Unified', '2 Controller', 'Scale-out & Scale-up desteği']
+  })),
+  /* OceanStor Pacific */
+  ...([
+    { m:'Pacific 9928', cat:'ALL-FLASH', dram:'Upto 1TB', slots:36, s3:'+', iscsi:'+', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9926', cat:'ALL-FLASH', dram:'Upto 1TB', slots:36, s3:'-', iscsi:'-', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9920', cat:'ALL-FLASH', dram:'Upto 512GB', slots:25, s3:'+', iscsi:'-', tlc:'+', qlc:'+', nlsas:'-' },
+    { m:'Pacific 9550', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9546', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9540', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9520', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9350', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9346', cat:'NLSAS', dram:'Upto 256GB', slots:60, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+    { m:'Pacific 9340', cat:'NLSAS', dram:'Upto 256GB', slots:36, s3:'+', iscsi:'-', tlc:'-', qlc:'-', nlsas:'+' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor Pacific', model: `OceanStor ${p.m}`,
+    dram: p.dram,
+    protocols: { SMB:'+', NFS:'+', S3:p.s3, iSCSI:p.iscsi, FC:'-', 'NVMe/FC':'-', 'NVMe/TCP':'-', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: p.cat, badgeType: p.cat==='ALL-FLASH'?'flash':'archive',
+    archType: 'Scale-Out NAS/Object',
+    notes: [`${p.slots} disk slotu`, 'Scale-Out mimarisi (NAS + Object)']
+  })),
+  /* OceanStor (Hybrid) */
+  ...([
+    { m:'18810', smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'18510', smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'6810',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5610',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5510',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5310',  smb:'+', nfs:'+', s3:'+', nvmefc:'+', nvmetcp:'+', sas:'+', nlsas:'+', tlc:'+', qlc:'-' },
+    { m:'5210',  smb:'+', nfs:'+', s3:'+', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+    { m:'2600',  smb:'+', nfs:'+', s3:'-', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+    { m:'2200',  smb:'-', nfs:'-', s3:'-', nvmefc:'-', nvmetcp:'-', sas:'+', nlsas:'+', tlc:'-', qlc:'-' },
+  ]).map(p => ({
+    brand: 'Huawei', family: 'OceanStor', model: `OceanStor ${p.m}`,
+    dram: '—',
+    protocols: { SMB:p.smb, NFS:p.nfs, S3:p.s3, iSCSI:'+', FC:'+', 'NVMe/FC':p.nvmefc, 'NVMe/TCP':p.nvmetcp, FICON:'-' },
+    disks: { 'SAS SSD':p.sas, 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':p.nlsas },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    badge: 'Hybrid Unified', badgeType: 'hybrid',
+    archType: 'Scale-Up Hybrid Unified',
+    notes: ['Hybrid SAS+NVMe mimarisi', 'SAS SSD ve NL-SAS disk desteği']
+  })),
+
+  /* ============ NETAPP ============ */
+  /* AFF A Series */
+  ...([
+    { m:'AFF A1K',  dram:2048, old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A90',  dram:2048, old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A70',  dram:256,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A50',  dram:256,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A30',  dram:128,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A20',  dram:128,  old:false, sas:'-', tlc:'+', qlc:'-' },
+    { m:'AFF A900', dram:2048, old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A800', dram:1280, old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A400', dram:256,  old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF 250',  dram:128,  old:true,  sas:'+', tlc:'+', qlc:'-' },
+    { m:'AFF A150', dram:64,   old:true,  sas:'+', tlc:'+', qlc:'-' },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'AFF A Series', model: p.m,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':p.sas, 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':p.qlc, 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: p.old ? 'Eski (Devam Ediyor)' : 'Güncel', badgeType: p.old ? 'legacy' : 'flash',
+    archType: 'Scale-Up All-Flash Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi', 'RAID-DP ve RAID-TEC destekli', 'RAID1/5/6/TP desteklenmiyor']
+  })),
+  /* AFF C Series */
+  ...([
+    { m:'C400', dram:256  },
+    { m:'C250', dram:128  },
+    { m:'C80',  dram:512  },
+    { m:'C60',  dram:128  },
+    { m:'C30',  dram:128  },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'AFF C Series', model: `AFF ${p.m}`,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'-', 'NVMe TLC SSD':'-', 'NVMe QLC SSD':'+', 'NL-SAS':'-', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: 'QLC Flash', badgeType: 'qlc',
+    archType: 'Scale-Up QLC Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi — QLC NVMe optimizeli', 'Kapasite odaklı All-Flash Unified sistem', 'RAID-DP ve RAID-TEC destekli']
+  })),
+  /* FAS Series */
+  ...([
+    { m:'FAS90',   dram:1024, old:false, tlc:'+' },
+    { m:'FAS70',   dram:256,  old:false, tlc:'+' },
+    { m:'FAS50',   dram:128,  old:false, tlc:'-' },
+    { m:'FAS2750', dram:64,   old:true,  tlc:'-' },
+    { m:'FAS2820', dram:128,  old:true,  tlc:'-' },
+    { m:'FAS8300', dram:256,  old:true,  tlc:'-' },
+    { m:'FAS8700', dram:512,  old:true,  tlc:'-' },
+    { m:'FAS9500', dram:2048, old:true,  tlc:'-' },
+  ]).map(p => ({
+    brand: 'NetApp', family: 'FAS Series', model: p.m,
+    dram: `${p.dram} GB`,
+    protocols: { SMB:'+', NFS:'+', S3:'+', iSCSI:'+', FC:'+', 'NVMe/FC':'+', 'NVMe/TCP':'+', FICON:'-' },
+    disks: { 'SAS SSD':'+', 'NVMe TLC SSD':p.tlc, 'NVMe QLC SSD':'-', 'NL-SAS':'+', NLSAS:'-' },
+    dataReduction: { Deduplication:'+', Compression:'+' },
+    raidLevels: { RAID4:'+', 'RAID-DP':'+', 'RAID-TEC':'+' },
+    badge: p.old ? 'Eski (Devam Ediyor)' : 'Güncel', badgeType: p.old ? 'legacy' : 'hybrid',
+    archType: 'Scale-Up Hybrid Unified (ONTAP)',
+    notes: ['ONTAP işletim sistemi', 'SAS SSD + NL-SAS disk desteği', 'Hybrid depolama — flash + HDD']
+  })),
+];
+
+/* ============================================================
+   BADGE STYLES
+   ============================================================ */
+const badgeStyles = {
+  flash:   { bg: 'rgba(96,165,250,0.12)',  color: '#60A5FA', border: 'rgba(96,165,250,0.3)' },
+  qlc:     { bg: 'rgba(167,139,250,0.12)', color: '#A78BFA', border: 'rgba(167,139,250,0.3)' },
+  archive: { bg: 'rgba(251,191,36,0.12)',  color: '#FBBF24', border: 'rgba(251,191,36,0.3)' },
+  hybrid:  { bg: 'rgba(52,211,153,0.12)',  color: '#34D399', border: 'rgba(52,211,153,0.3)' },
+  object:  { bg: 'rgba(249,115,22,0.12)',  color: '#F97316', border: 'rgba(249,115,22,0.3)' },
+  ai:      { bg: 'rgba(236,72,153,0.12)',  color: '#EC4899', border: 'rgba(236,72,153,0.3)' },
+  unified: { bg: 'rgba(34,211,238,0.12)',  color: '#22D3EE', border: 'rgba(34,211,238,0.3)' },
+  legacy:  { bg: 'rgba(107,114,128,0.12)', color: '#9CA3AF', border: 'rgba(107,114,128,0.3)' },
+};
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function buildCard(p) {
+  const brand = BRANDS[p.brand];
+  const bs = badgeStyles[p.badgeType] || badgeStyles.flash;
+
+  // Protocols
+  const protoHtml = Object.entries(p.protocols).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name}</span>
+    </div>`).join('');
+
+  // Disks
+  const diskHtml = Object.entries(p.disks).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name}</span>
+    </div>`).join('');
+
+  // Data Reduction
+  const drHtml = Object.entries(p.dataReduction).map(([name, val]) => `
+    <div class="spec-item ${val==='+'?'yes':'no'}">
+      <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+      <span class="spec-item-name">${name==='Deduplication'?'Dedup':'Sıkıştırma'}</span>
+    </div>`).join('');
+
+  // RAID (NetApp)
+  let raidHtml = '';
+  if (p.raidLevels) {
+    const raidItems = Object.entries(p.raidLevels).map(([name, val]) => `
+      <div class="spec-item ${val==='+'?'yes':'no'}">
+        <span class="spec-item-icon">${val==='+'?'✓':'✕'}</span>
+        <span class="spec-item-name">${name}</span>
+      </div>`).join('');
+    raidHtml = `
+      <div class="spec-section">
+        <div class="spec-section-title">RAID Seviyeleri</div>
+        <div class="spec-grid raid-grid">${raidItems}</div>
+      </div>`;
+  }
+
+// Notes
+let notesHtml = '';
+if (p.notes && p.notes.length) {
+  const items = p.notes.map(n => `<li>${n}</li>`).join('');
+  notesHtml = `
+    <div class="card-notes">
+      <div class="card-notes-title">Notlar</div>
+      <ul>${items}</ul>
+    </div>`;
+}
+
+// Arch badge
+const archHtml = p.archType
+  ? `<div class="badge" style="background:rgba(107,114,128,0.1);color:var(--text-muted);border:1px solid var(--border);font-size:9px;">${p.archType}</div>`
+  : '';
+
+// RETURN CARD
+return `
+  <div class="product-card"
+       style="--brand-color:${brand.color}"
+       data-brand="${p.brand}"
+       data-family="${p.family}"
+       data-model="${(p.family + ' ' + p.model).toLowerCase()}"
+       data-protocols="${Object.entries(p.protocols).filter(([,v])=>v==='+').map(([k])=>k).join(',')}"
+       data-disks="${Object.entries(p.disks).filter(([,v])=>v==='+').map(([k])=>k).join(',')}"
+       data-dr="${Object.entries(p.dataReduction).filter(([,v])=>v==='+').map(([k])=>k).join(',')}">
+
+    <!-- HEADER (CLICKABLE) -->
+    <div class="card-header">
+      <div class="card-title-group">
+        <div class="card-family">${p.family}</div>
+        <div class="card-model">${p.model}</div>
+      </div>
+
+      <div class="card-badges">
+        <div class="badge" style="background:${bs.bg};color:${bs.color};border:1px solid ${bs.border};">
+          ${p.badge}
+        </div>
+        ${archHtml}
+      </div>
+    </div>
+
+    <!-- BODY (DEFAULT CLOSED) -->
+    <div class="card-body collapsed">
+      ${p.dram !== '—' ? `
+      <div class="dram-row">
+        <span class="dram-label">DRAM / Bellek</span>
+        <span class="dram-val">${p.dram}</span>
+      </div>` : ''}
+
+      <div class="spec-section">
+        <div class="spec-section-title">Protokoller</div>
+        <div class="spec-grid">${protoHtml}</div>
+      </div>
+
+      <div class="spec-section">
+        <div class="spec-section-title">Disk Tipleri</div>
+        <div class="spec-grid">${diskHtml}</div>
+      </div>
+
+      <div class="spec-section">
+        <div class="spec-section-title">Veri Azaltma</div>
+        <div class="spec-grid">${drHtml}</div>
+      </div>
+
+      ${raidHtml}
+      ${notesHtml}
+    </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   BRAND SECTION
+   ============================================================ */
+function buildBrandSection(brand, cards) {
+  const b = BRANDS[brand];
+  const brandLabel = brand === 'Pure' ? 'Pure Storage' : brand;
+
+  return `
+  <div class="brand-section" data-brand-section="${brand}">
+    <div class="brand-section-header">
+      <div class="brand-logo-badge"
+           style="color:${b.color};background:${b.bg};border-color:${b.border};">
+        ${brandLabel}
+      </div>
+      <span class="brand-section-count">${cards.length} model</span>
+    </div>
+
+    <div class="brand-grid" id="grid-${brand}">
+      ${cards.map(buildCard).join('')}
+    </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll() {
+  const wrap = document.getElementById('products-wrap');
+  const empty = document.getElementById('empty-state');
+
+  const brandOrder = ['Dell', 'Pure', 'HPE', 'Huawei', 'NetApp'];
+
+  let html = '';
+  for (const brand of brandOrder) {
+    const cards = products.filter(p => p.brand === brand);
+    html += buildBrandSection(brand, cards);
+  }
+
+  wrap.innerHTML = empty.outerHTML + html;
+
+  document.getElementById('total-products').textContent = products.length;
+
+  applyFilters();
+
+  // ✅ Kartları başlangıçta kapalı yap
+  document.querySelectorAll('.card-body').forEach(b => {
+    b.classList.add('collapsed');
+  });
+
+  // ✅ Kart başlıklarına tıklama özelliği - Modal aç
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const card = header.closest('.product-card');
+      const body = card.querySelector('.card-body');
+      const family = card.querySelector('.card-family').textContent;
+      const model = card.querySelector('.card-model').textContent;
+      const badges = card.querySelector('.card-badges').innerHTML;
+      const bodyContent = body.innerHTML;
+
+      // Modal doldur
+      document.getElementById('modal-family').textContent = family;
+      document.getElementById('modal-model').textContent = model;
+      document.getElementById('modal-badges').innerHTML = badges;
+      document.getElementById('modal-body').innerHTML = bodyContent;
+
+      // Modal aç
+      document.getElementById('product-modal').classList.add('visible');
+    });
+  });
+
+  // ✅ Modal kapat butonuna tıklama
+  document.getElementById('modal-close').addEventListener('click', () => {
+    document.getElementById('product-modal').classList.remove('visible');
+  });
+
+  // ✅ Modal backdrop'e tıklandığında kapat
+  document.getElementById('product-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'product-modal') {
+      document.getElementById('product-modal').classList.remove('visible');
+    }
+  });
+
+  // ✅ ESC tuşu ile modal'ı kapat
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('product-modal').classList.remove('visible');
+    }
+  });
+
+  // ✅ SEARCH INPUT EVENT LISTENER
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.removeEventListener('input', handleSearchInput);
+    searchInput.addEventListener('input', handleSearchInput);
+  }
+
+  // ✅ THEME TOGGLE EVENT LISTENER
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.removeEventListener('click', handleThemeToggle);
+    themeToggle.addEventListener('click', handleThemeToggle);
+  }
+
+  // ✅ EXPAND / COLLAPSE ALL EVENT LISTENERS
+  const expandBtn = document.getElementById('expand-all');
+  const collapseBtn = document.getElementById('collapse-all');
+  
+  if (expandBtn) {
+    expandBtn.removeEventListener('click', handleExpandAll);
+    expandBtn.addEventListener('click', handleExpandAll);
+  }
+  
+  if (collapseBtn) {
+    collapseBtn.removeEventListener('click', handleCollapseAll);
+    collapseBtn.addEventListener('click', handleCollapseAll);
+  }
+}
+/* ============================================================
+   FILTERING
+   ============================================================ */
+
+// Marka-Familie mapping'ı
+const familiesByBrand = {
+  Dell: ['PowerMax', 'PowerStore', 'PowerScale', 'ObjectScale'],
+  Pure: ['FlashArray XL', 'FlashArray X', 'FlashArray C', 'FlashArray E', 'FlashArray ST', 'FlashBlade EXA', 'FlashBlade E', 'FlashBlade S'],
+  HPE: ['Alletra MP B10000', 'Alletra MP X10000'],
+  Huawei: ['OceanStor Dorado', 'OceanStor Capacity', 'OceanStor Pacific', 'OceanStor'],
+  NetApp: ['AFF A Series', 'AFF C Series', 'FAS Series']
+};
+
+let activeBrand      = null;  // Single brand selection
+let activeProtocols  = [];
+let activeDisks      = [];
+let activeFamily     = 'all';
+let searchQuery      = '';
+
+// Search input handler
+function handleSearchInput(e) {
+  searchQuery = e.target.value.trim();
+  applyFilters();
+}
+
+// Theme toggle handler
+function handleThemeToggle() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+
+// Expand all cards handler
+function handleExpandAll() {
+  document.querySelectorAll('.card-body').forEach(body => {
+    body.classList.remove('collapsed');
+  });
+}
+
+// Collapse all cards handler
+function handleCollapseAll() {
+  document.querySelectorAll('.card-body').forEach(body => {
+    body.classList.add('collapsed');
+  });
+}
+
+// Ürün ailesi select'ini güncelleyen fonksiyon
+function updateFamilyFilter() {
+  const familySelect = document.getElementById('family-filter');
+  const selectedFamily = familySelect.value;
+  
+  // Select'i temizle (Tüm Aileler hariç)
+  familySelect.innerHTML = '<option value="all">Tüm Aileler</option>';
+  
+  let optionsToAdd = [];
+  
+  if (activeBrand) {
+    // Sadece seçili markanın ailelerini ekle
+    const families = familiesByBrand[activeBrand] || [];
+    families.forEach(family => {
+      optionsToAdd.push(`<option value="${family}">${family}</option>`);
+    });
+  } else {
+    // Tüm markaların ailelerini ekle (grouped)
+    Object.entries(familiesByBrand).forEach(([brand, families]) => {
+      optionsToAdd.push(`<optgroup label="${brand === 'Pure' ? 'Pure Storage' : brand}">`);
+      families.forEach(family => {
+        optionsToAdd.push(`<option value="${family}">${family}</option>`);
+      });
+      optionsToAdd.push('</optgroup>');
+    });
+  }
+  
+  familySelect.innerHTML += optionsToAdd.join('');
+  
+  // Eğer önceki seçim hala mevcut ise koru, değilse 'all' yap
+  if (familySelect.querySelector(`option[value="${selectedFamily}"]`)) {
+    familySelect.value = selectedFamily;
+    activeFamily = selectedFamily;
+  } else {
+    familySelect.value = 'all';
+    activeFamily = 'all';
+  }
+}
+
+function applyFilters() {
+  const cards = document.querySelectorAll('.product-card');
+  let visible = 0;
+
+  cards.forEach(card => {
+    const brand     = card.dataset.brand;
+    const family    = card.dataset.family;
+    const model     = card.dataset.model;
+    const protocols = card.dataset.protocols;
+    const disks     = card.dataset.disks;
+
+    let show = true;
+
+    // Brand filter - single select
+    if (activeBrand && brand !== activeBrand) show = false;
+
+    // Protocol filter - HEPSİ desteklemeli
+    if (activeProtocols.length && !activeProtocols.every(p => protocols.includes(p))) show = false;
+
+    // Disk filter - HEPSİ desteklemeli
+    if (activeDisks.length && !activeDisks.every(d => disks.includes(d))) show = false;
+
+    // Family filter - exact match
+    if (activeFamily !== 'all' && family !== activeFamily) show = false;
+
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      if (!model.includes(query)) {
+        show = false;
+      }
+    }
+
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  document.querySelectorAll('.brand-section').forEach(section => {
+    const hasVisible = [...section.querySelectorAll('.product-card')]
+      .some(c => !c.classList.contains('hidden'));
+    section.classList.toggle('hidden', !hasVisible);
+  });
+
+  document.getElementById('result-num').textContent = visible;
+  document.getElementById('shown-count').textContent = visible;
+
+  const empty = document.getElementById('empty-state');
+  empty.classList.toggle('visible', visible === 0);
+}
+
+/* ============================================================
+   EVENT LISTENERS
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  
+  // 🎯 İlk açılışta ürün ailesi select'ini başlat
+  updateFamilyFilter();
+
+  // Brand pills (single select)
+document.getElementById('brand-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-brand]');
+  if (!pill) return;
+
+  const val = pill.dataset.brand;
+
+  // Tüm brand pill'lerini deselect et
+  document.querySelectorAll('[data-brand].pill').forEach(p => p.classList.remove('active'));
+  
+  // Seçili pill'i aktif yap
+  pill.classList.add('active');
+  
+  // Brand değerini güncelle
+  if (val === 'all') {
+    activeBrand = null;
+  } else {
+    activeBrand = val;
+  }
+
+  console.log('Seçili Marka:', activeBrand); // Debug
+  
+  // 🎯 Marka değiştiğinde ürün ailesi 'all' yap
+  activeFamily = 'all';
+  document.getElementById('family-filter').value = 'all';
+  
+  // 🎯 Ürün ailesi select'ini güncelle
+  updateFamilyFilter();
+  
+  applyFilters();
+});
+
+  // Protocol pills (single select)
+  document.getElementById('protocol-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-proto]');
+  if (!pill) return;
+
+  const val = pill.dataset.proto;
+
+  if (val === 'all') {
+    activeProtocols = [];
+    document.querySelectorAll('[data-proto].pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  } else {
+    document.querySelector('[data-proto="all"]').classList.remove('active');
+
+    pill.classList.toggle('active');
+
+    if (activeProtocols.includes(val)) {
+      activeProtocols = activeProtocols.filter(p => p !== val);
+    } else {
+      activeProtocols.push(val);
+    }
+
+    if (activeProtocols.length === 0) {
+      document.querySelector('[data-proto="all"]').classList.add('active');
+    }
+  }
+
+  applyFilters();
+});
+
+  // Disk pills (single select)
+  document.getElementById('disk-filters').addEventListener('click', e => {
+  const pill = e.target.closest('.pill[data-disk]');
+  if (!pill) return;
+
+  const val = pill.dataset.disk;
+
+  if (val === 'all') {
+    activeDisks = [];
+    document.querySelectorAll('[data-disk].pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  } else {
+    document.querySelector('[data-disk="all"]').classList.remove('active');
+
+    pill.classList.toggle('active');
+
+    if (activeDisks.includes(val)) {
+      activeDisks = activeDisks.filter(d => d !== val);
+    } else {
+      activeDisks.push(val);
+    }
+
+    if (activeDisks.length === 0) {
+      document.querySelector('[data-disk="all"]').classList.add('active');
+    }
+  }
+
+  applyFilters();
+});
+
+  // Family select
+  document.getElementById('family-filter').addEventListener('change', e => {
+    activeFamily = e.target.value;
+    applyFilters();
+  });
+
+  // Reset
+document.getElementById('reset-filters').addEventListener('click', () => {
+  activeBrand = null;
+  activeProtocols = [];
+  activeDisks = [];
+  activeFamily = 'all';
+  searchQuery = '';
+
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+
+  document.querySelector('[data-brand="all"]').classList.add('active');
+  document.querySelector('[data-proto="all"]').classList.add('active');
+  document.querySelector('[data-disk="all"]').classList.add('active');
+
+  document.getElementById('family-filter').value = 'all';
+  document.getElementById('search-input').value = '';
+
+  // 🎯 Ürün ailesi select'ini başlangıç haline getir
+  updateFamilyFilter();
+
+  applyFilters();
+});
+
+  // Theme toggle & LocalStorage
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle.addEventListener('click', handleThemeToggle);
+  
+  // Restore theme from localStorage
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeToggle.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+  }
+});
+</script>
+</body>
+</html>
